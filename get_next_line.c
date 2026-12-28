@@ -5,7 +5,7 @@
 char	*get_next_line(int fd)
 {
 	char		*buffer;
-	char		*str;
+	char		*newl;
 	size_t		bytes_read;
 
 	buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
@@ -17,10 +17,10 @@ char	*get_next_line(int fd)
 	while (bytes_read > 0)
 	{
 		buffer[bytes_read] = '\0';
-		str = ft_newl(buffer);
-		if (bytes_read > ft_strlen(str))
-			str = ft_concat(buffer, str);
-		return (str);
+		newl = ft_newl(buffer);
+		if (bytes_read > ft_strlen(newl))
+			buffer = ft_concat(buffer, newl);
+		return (newl);
 	}
 	return (NULL);
 }
@@ -35,6 +35,7 @@ char	*ft_newl(char *buffer)
 		i++;
 	if (buffer[i] == '\n')
 	{
+		i++;
 		str = malloc(sizeof(char) * i);
 		if (!str)
 			return (NULL);
@@ -49,22 +50,26 @@ char	*ft_newl(char *buffer)
 	return (str);
 }
 
-char	*ft_concat(char *buffer, char *str)
+char	*ft_concat(char *buffer, char *newl)
 {
 	int			i;
+	int			len;
 	static char	*rmnd;
 	char		*cnct;
 
-	i = 0;
-	while (buffer[i] != '\n')
+	i = 1;
+	len = ft_strlen(newl);
+	while (buffer[len] != '\0')
 		i++;
-	if (buffer[i])
+	if (buffer[len])
 	{
 		rmnd = malloc(sizeof(char) * (i + 1));
+		i = 0;
 		if (!rmnd)
 			return (NULL);
-		rmnd = ft_strchr(buffer, '\n');
-		cnct = ft_strjoin(rmnd, str);
+		while (buffer[len])
+			rmnd[i++] = buffer[len++];
+		cnct = ft_strjoin(rmnd, newl);
 	}
 	return (cnct);
 }

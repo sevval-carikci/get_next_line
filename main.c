@@ -7,7 +7,5 @@ int main()
     fd = open("text.txt", O_RDONLY);
 
     char *str = get_next_line(fd);
-    char *ptr = get_next_line(fd);
-    printf("%s\n", str);
-    printf("%s", ptr);
+    printf("%s", str);
 }
