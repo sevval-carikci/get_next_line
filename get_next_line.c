@@ -1,39 +1,70 @@
+#include "get_next_line.h"
+#include <stdlib.h>
+#include <unistd.h>
+
 char	*get_next_line(int fd)
 {
-	static char	*rmnd;
 	char		*buffer;
 	char		*str;
-	char		*newl;
-	int			i;
-	int			bytes_read;
+	size_t		bytes_read;
 
-	buffer = malloc(BUFFER_SIZE + 1);
+	buffer = malloc(sizeof(char) * BUFFER_SIZE + 1);
 	if (!buffer)
 		return (NULL);
-	if (buffer <= 0)
-		free(buffer);
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
+	if (bytes_read <= 0)
+		free (buffer);
 	while (bytes_read > 0)
 	{
-		i = 0;
 		buffer[bytes_read] = '\0';
-		newl = ft_strchr(buffer, '\n');
-		str = malloc(ft_strlen(buffer) - ft_strlen(newl));
+		str = ft_newl(buffer);
+		if (bytes_read > ft_strlen(str))
+			str = ft_concat(buffer, str);
+		return (str);
+	}
+	return (NULL);
+}
+
+char	*ft_newl(char *buffer)
+{
+	int		i;
+	char	*str;
+
+	i = 0;
+	while (buffer[i] != '\n')
+		i++;
+	if (buffer[i] == '\n')
+	{
+		str = malloc(sizeof(char) * i);
 		if (!str)
 			return (NULL);
+		i = 0;
 		while (buffer[i] != '\n')
 		{
 			str[i] = buffer[i];
 			i++;
 		}
-		str[i] = '\n';
-		if(buffer[i] && buffer[i] == '\n')
-		{
-			rmnd = malloc(bytes_read - i);
-			if (!rmnd)
-				return (NULL);
-			rmnd = ft_strchr(str, '\n');
-		}
-		return (str);
+		str[i] = buffer[i];
 	}
+	return (str);
+}
+
+char	*ft_concat(char *buffer, char *str)
+{
+	int			i;
+	static char	*rmnd;
+	char		*cnct;
+
+	i = 0;
+	while (buffer[i] != '\n')
+		i++;
+	if (buffer[i])
+	{
+		rmnd = malloc(sizeof(char) * (i + 1));
+		if (!rmnd)
+			return (NULL);
+		rmnd = ft_strchr(buffer, '\n');
+		cnct = ft_strjoin(rmnd, str);
+	}
+	return (cnct);
 }
